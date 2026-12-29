@@ -1,0 +1,49 @@
+#!name=酷安去开屏广告
+#!desc=适配 iOS Clash（1.0.13+），针对酷安 16.7.5：穿山甲/GroMore/优量汇改用空响应拦截取广告接口（含 toutiao2-5 备用域名），避免整域名拒绝后 SDK 回退缓存开屏；其余开屏 SDK 域名拦截。导入前先停用或删除旧版酷安模块。需开启 HTTPS 解密。
+
+[General]
+force-http-engine-hosts = %APPEND% api.coolapk.com, api-access.pangolin-sdk-toutiao.com, api-access.pangolin-sdk-toutiao1.com, api-access.pangolin-sdk-toutiao2.com, api-access.pangolin-sdk-toutiao3.com, api-access.pangolin-sdk-toutiao4.com, api-access.pangolin-sdk-toutiao5.com, api-access.pangolin-sdk-toutiao-b.com, api.pangolin-sdk-toutiao.com, api.pangolin-sdk-toutiao1.com, api.pangolin-sdk-toutiao2.com, api.pangolin-sdk-toutiao3.com, api.pangolin-sdk-toutiao4.com, api.pangolin-sdk-toutiao5.com, api.pangolin-sdk-toutiao-b.com, gromore.pangolin-sdk-toutiao.com, ether-pack.pangolin-sdk-toutiao.com, mi.gdt.qq.com, v2mi.gdt.qq.com, win.gdt.qq.com
+
+[Rule]
+AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-KEYWORD,pangolin-sdk-toutiao)),REJECT
+AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,gdt.qq.com)),REJECT
+AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN,api.coolapk.com)),REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,DIRECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,DIRECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao2.com,DIRECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao3.com,DIRECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao4.com,DIRECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao5.com,DIRECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,DIRECT
+DOMAIN-SUFFIX,gdt.qq.com,DIRECT
+DOMAIN,sdk.e.qq.com,DIRECT
+DOMAIN-SUFFIX,pangolin-dsp-toutiao.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN-SUFFIX,sigmob.cn,REJECT
+DOMAIN-SUFFIX,datads.cn,REJECT
+DOMAIN-SUFFIX,mobads.baidu.com,REJECT
+DOMAIN-SUFFIX,mobads-logs.baidu.com,REJECT
+DOMAIN-SUFFIX,afd.baidu.com,REJECT
+DOMAIN-SUFFIX,adkwai.com,REJECT
+DOMAIN-SUFFIX,adbkwai.com,REJECT
+DOMAIN-SUFFIX,adukwai.com,REJECT
+DOMAIN,open.e.kuaishou.com,REJECT
+DOMAIN-SUFFIX,ad.xiaomi.com,REJECT
+DOMAIN-SUFFIX,ad.mi.com,REJECT
+DOMAIN-SUFFIX,admobile.top,REJECT
+
+[Header Rewrite]
+http-response ^https://(api\.coolapk\.com|(api-access|api)\.pangolin-sdk-toutiao(\d+|-b)?\.com|gromore\.pangolin-sdk-toutiao\.com|(mi|v2mi|win)\.gdt\.qq\.com)/ header-del alt-svc
+
+[Map Local]
+^https://(api-access|api)\.pangolin-sdk-toutiao(\d+|-b)?\.com/api/ad/union/(sdk/(get_ads|settings)|server_bidding/pre_fetch)/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https://gromore\.pangolin-sdk-toutiao\.com/api/ad/union/mediation/(config|exchange)/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https://ether-pack\.pangolin-sdk-toutiao\.com/union/endcard/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https://(mi|v2mi|win)\.gdt\.qq\.com/gdt_(mview|view|click)\.fcg data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https://api\.coolapk\.com/v6/(ad|advertisement)/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Body Rewrite]
+http-response-jq ^https://api\.coolapk\.com/v6/main/init 'if (.data|type)=="array" then .data |= map(select(. as $item | ($item|type)!="object" or ([944,945,6390]|index($item.entityId))==null)) else . end'
+
+[MITM]
+hostname = %APPEND% api.coolapk.com, api-access.pangolin-sdk-toutiao.com, api-access.pangolin-sdk-toutiao1.com, api-access.pangolin-sdk-toutiao2.com, api-access.pangolin-sdk-toutiao3.com, api-access.pangolin-sdk-toutiao4.com, api-access.pangolin-sdk-toutiao5.com, api-access.pangolin-sdk-toutiao-b.com, api.pangolin-sdk-toutiao.com, api.pangolin-sdk-toutiao1.com, api.pangolin-sdk-toutiao2.com, api.pangolin-sdk-toutiao3.com, api.pangolin-sdk-toutiao4.com, api.pangolin-sdk-toutiao5.com, api.pangolin-sdk-toutiao-b.com, gromore.pangolin-sdk-toutiao.com, ether-pack.pangolin-sdk-toutiao.com, mi.gdt.qq.com, v2mi.gdt.qq.com, win.gdt.qq.com
